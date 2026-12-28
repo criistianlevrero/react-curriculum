@@ -17,6 +17,8 @@ Read
 
 Write (entries stay as drafts until published)
   create-resume <slug> --title <title> [--based-on <slug>]
+  create-qualification <name> [--rating <1-5>]
+                                          Create an independent skill, without adding it to a resume
   variant <slug> <entryId> [--set field=value]...
                                           Duplicate a block, point its "replaces" at the original
                                           and add it to the resume replacements
@@ -220,6 +222,23 @@ async function createResume(slug) {
   console.log(`created resume ${created.sys.id} (draft)`)
 }
 
+async function createQualification(name) {
+  if (!name?.trim()) throw new Error('A qualification name is required')
+  const fields = { name: { [LOCALE]: name.trim() } }
+  if (Object.hasOwn(flags, 'rating')) {
+    const rating = Number(flags.rating)
+    if (!Number.isInteger(rating) || rating < 1 || rating > 5) {
+      throw new Error('Rating must be an integer from 1 to 5')
+    }
+    fields.rating = { [LOCALE]: rating }
+  }
+  const created = await api('POST', '/entries', {
+    body: { fields },
+    headers: { 'X-Contentful-Content-Type': 'qualifications' },
+  })
+  console.log(`created qualification ${created.sys.id} "${name.trim()}" (draft)`)
+}
+
 async function variant(slug, originalId) {
   const resume = await getResume(slug)
   const original = await getEntry(originalId)
@@ -273,6 +292,7 @@ const commands = {
   show: () => show(params[0]),
   entry: () => entry(params[0]),
   'create-resume': () => createResume(params[0]),
+  'create-qualification': () => createQualification(params[0]),
   variant: () => variant(params[0], params[1]),
   set: () => set(params[0], params[1], params[2]),
   add: () => changeList(params[0], params[1], params[2], 'add'),

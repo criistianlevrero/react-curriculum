@@ -34,6 +34,7 @@ Details: [docs/content-model.md](docs/content-model.md) (Contentful model, inher
 ## Rules
 
 - **Editing resume content** (texts, new CV, emphasis on an experience): use the `edit-resume` skill and `npm run cms`. Content lives in Contentful, not in the code.
+- **All Contentful changes start in `dev`**, including new resumes, text edits, skills, replacements and model migrations. Use `--env dev` explicitly with `npm run cms` (the CLI defaults to `master`). Publish the necessary entries in `dev` to verify the actual resume there, then wait for the user's explicit approval of that version before writing the equivalent changes to `master`. Approval of proposed text or a model check alone does not replace approval of the resume in `dev`. Follow [the environment workflow](docs/content-model.md#contentful-environment-workflow); publishing in `master` requires explicit authorization as well.
 - **Never give the CMA token a `VITE_` prefix**: Vite bundles every `VITE_` variable into the public client.
 - **Content model changes** go through a new numbered script in `migrations/`, run on the `dev` environment first, verified, and only then on `master`. Never change the model by hand in the web app.
 - **`master` is production** for both Contentful and git (Netlify deploys on push). Ask before publishing entries, running migrations or pushing to it.

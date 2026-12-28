@@ -7,11 +7,11 @@ import { ContentfulRichtext } from '@components/contentful-richtext/contentful-r
 
 import { getMonthYear, getYear } from '@services/helpers'
 
-export const WorkingExperience = ({ dataModel }) => {
+export const WorkingExperience = ({ dataModel, language }) => {
     return (
         <>
             {dataModel.map((company) => (
-                <Company companyName={company.companyName} from={getMonthYear(company.startDate)} to={getMonthYear(company.finishDate)} key={company.sys.id}>
+                <Company companyName={company.companyName} from={getMonthYear(company.startDate, language)} to={getMonthYear(company.finishDate, language)} key={company.sys.id}>
                 {company.projects.map((project) => (
                     <Project projectName={project.projectName} year={getYear(project.year)} allowBreak={project.allowPageBreak} key={project.sys.id}>
                         <ContentfulRichtext richtext={project.positionDescription?.json} />
@@ -24,5 +24,6 @@ export const WorkingExperience = ({ dataModel }) => {
 }
 
 WorkingExperience.propTypes = {
-    dataModel: PropTypes.array.isRequired
+    dataModel: PropTypes.array.isRequired,
+    language: PropTypes.string,
 }

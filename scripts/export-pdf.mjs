@@ -22,8 +22,8 @@ const optimize = (input, output) => {
       '-sDEVICE=pdfwrite',
       '-dCompatibilityLevel=1.7',
       '-dPDFSETTINGS=/printer',
-      // The default sRGB conversion drops the soft masks Chrome uses for blurred shadows
-      '-dColorConversionStrategy=/LeaveColorUnchanged',
+      // RGB avoids photo fragmentation in Ghostscript 10.08.1; shadow masks stay grayscale.
+      '-dColorConversionStrategy=/RGB',
       '-dDetectDuplicateImages=true',
       // Grayscale images are the shadow masks: a blur, so low resolution is enough
       '-dDownsampleGrayImages=true',

@@ -27,6 +27,12 @@ Requirements: Puppeteer's bundled Chrome (installed with `npm install`) and, opt
 
 Only published entries appear, because the site reads the Delivery API. Publish drafts before exporting.
 
+### Ghostscript color strategy
+
+The export uses `-dColorConversionStrategy=/RGB`. With Ghostscript 10.08.1, the previous `LeaveColorUnchanged` setting fragmented the Humand profile photo into 1,641 narrow RGB images and increased a 5.05 MB Chrome PDF to 9.58 MB. Changing only the color strategy to RGB produced a 604 KB PDF with one JPEG photo at 300 dpi and the three grayscale shadow images preserved. Extracted text matched the previous processed PDF; visual comparison confirmed the layout and shadows were preserved, with small compression differences.
+
+Keep RGB when adjusting export parameters. After changes to Ghostscript or its invocation, verify the photo, shadows, selectable text and final file size; a successful conversion alone does not guarantee a smaller PDF.
+
 ## `?export` mode
 
 `src/pages/resume/resume.jsx` reads the `export` query parameter:

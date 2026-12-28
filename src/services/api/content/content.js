@@ -9,6 +9,10 @@ fragment PersonalDataFields on PersonalData {
 	profile {
 		json
 	}
+	motivationTitle
+	motivation {
+		json
+	}
 	location
 	mediaLinksCollection(limit: 20) {
 		items {
@@ -70,6 +74,7 @@ fragment ResumeBlocks on Resume {
 query Resume($where: ResumeFilter!) {
 	resumeCollection(where: $where, limit: 1) {
 		items {
+			language
 			...ResumeBlocks
 			basedOn {
 				...ResumeBlocks

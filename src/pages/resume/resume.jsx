@@ -11,9 +11,11 @@ import { WorkingExperience } from './components/working-experience/working-exper
 import { LiveBackground } from "./components/live-background/live-background";
 import { ResumeHeader } from "./components/resume-header/resume-header";
 
+import { useEffect } from 'react';
 import { useQuery } from '@apollo/client';
 import { useParams, useSearchParams } from 'react-router-dom';
 import {CONTENT_QUERY, resolveResume} from '@services/api-data'
+import { getStrings, supportedLanguage } from '@services/helpers'
 
 import styles from './resume.module.scss'
 
@@ -26,6 +28,12 @@ export const Resume = () => {
     variables: { where: slug ? { slug } : { isDefault: true } },
   });
 
+  const language = supportedLanguage(data?.resumeCollection.items[0]?.language);
+
+  useEffect(() => {
+    document.documentElement.lang = language;
+  }, [language]);
+
   if (loading) return <LoadingScreen></LoadingScreen>;
 
   if (error) return <p>Error : {error.message}</p>;
@@ -35,6 +43,7 @@ export const Resume = () => {
   if (!resume) return <p>Resume not found</p>;
 
   const { personalData, qualifications, companies } = resolveResume(resume);
+  const strings = getStrings(language);
 
   return (
     <div className={styles.resumeContainer}>
@@ -48,21 +57,26 @@ export const Resume = () => {
         main={
           <>
             <ResumeHeader name={personalData.name} subheading={personalData.subheading}></ResumeHeader>
-            <SectionWithTitle title='Profile'>
+            <SectionWithTitle title={strings.profile}>
               <ContentfulRichtext richtext={personalData.profile.json} />
             </SectionWithTitle>
-            <SectionWithTitle title='Qualifications'>
+            {personalData.motivation && (
+              <SectionWithTitle title={personalData.motivationTitle}>
+                <ContentfulRichtext richtext={personalData.motivation.json} />
+              </SectionWithTitle>
+            )}
+            <SectionWithTitle title={strings.qualifications}>
               <Qualifications dataModel={qualifications} />
             </SectionWithTitle>
-            <SectionWithTitle title='Work experience'>
-              <WorkingExperience dataModel={companies} />
+            <SectionWithTitle title={strings.experience}>
+              <WorkingExperience dataModel={companies} language={language} />
             </SectionWithTitle>
           </>
         }
       />
       {!isExport && (
         <div className={styles.stickyButton}>
-          <ToastMessage><Button iconName={"github"} href={"https://github.com/criistianlevrero/react-curriculum"} showLabel={true}>Check out the source code</Button></ToastMessage>
+          <ToastMessage><Button iconName={"github"} href={"https://github.com/criistianlevrero/react-curriculum"} showLabel={true}>{strings.sourceCode}</Button></ToastMessage>
         </div>
       )}
     </div>
